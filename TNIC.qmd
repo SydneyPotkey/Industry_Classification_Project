@@ -1,0 +1,31 @@
+---
+title: "TNIC"
+format: html
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(fredr)
+
+# tnic3 data, recomended for most research 
+tnic3_data = read.delim("tnic3_data/tnic3_data.txt")
+
+# company name data from WRDS for merge
+company_names = read.csv("WRDS_data/company_names.csv")
+
+names <- company_names|>
+  select(gvkey, datadate, conm, tic, cik, ggroup)
+
+firm_names <- names |>
+  select(gvkey, conm, tic) |>
+  distinct()
+
+# merge gvkey, conm and tic 
+data <- tnic3_data|>
+  left_join(firm_names, by = c("gvkey1" = "gvkey"))
+
+
+```
+
+
