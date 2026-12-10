@@ -18,14 +18,61 @@ names <- company_names|>
   select(gvkey, datadate, conm, tic, cik, ggroup)
 
 firm_names <- names |>
-  select(gvkey, conm, tic) |>
+  select(gvkey, conm, tic, ggroup) |>
   distinct()
 
 # merge gvkey, conm and tic 
 data <- tnic3_data|>
   left_join(firm_names, by = c("gvkey1" = "gvkey"))
 
+amazon <- data|>
+  filter(tic %in% c("AMZN", "MSFT", "WMT"))
+
+recent <- data|>
+  filter(year == 2023)
+
+trial_data <- data|>
+  filter(year >= 2010)|>
+  left_join(company_names, by = c("gvkey1" = "gvkey"))|>
+  select(year, gvkey, tic, gvkey1, gvkey2, score)
+
+company_names |>
+  count(gvkey) |>
+  filter(n > 1)
+
+company_names <- company_names |>
+  mutate(year = as.integer(format(as.Date(datadate), "%Y")))
+  
+company_names |>
+  count(gvkey, year) |>
+  filter(n > 1)
+
+company_names |>
+  filter(gvkey == 1050, year == 1992)
+
+company_lookup <- company_names |>
+  select(gvkey, year, tic, ggroup) |>
+  distinct()
+
+trial_data <- data |>
+  filter(year >= 2010) |>
+  left_join(company_lookup, by = c("gvkey1" = "gvkey", "year" = "year")) |>
+  select(year, gvkey1, tic.x, gvkey2, score, ggroup)
+
+industry_data <- trial_data |>
+  filter(ggroup %in% c("1010", "2030"))
+
+
+# Combine the company identifiers from both columns
+gvkeys <- c(industry_data$gvkey1, industry_data$gvkey2)
+
+# Remove missing values and duplicates
+gvkeys <- unique(gvkeys[!is.na(gvkeys)])
+
+# Format GVKEYs as six digits
+gvkeys <- sprintf("%06d", as.integer(gvkeys))
+
+# Write one GVKEY per line
+writeLines(gvkeys, "gvkeys2.txt")
 
 ```
-
-
